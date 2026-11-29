@@ -1,66 +1,79 @@
-# Fake Inventory Database
+# How to Run and Expected Output
 
-A local PostgreSQL database setup that seeds 100 fake inventory items using Python (`psycopg`) and Docker Compose, reads database credentials from secret files, and automates startup, seeding, and image cleanup through a `Makefile` without requiring a `Dockerfile`.
+Run all commands from your project root folder.
 
-## Project Structure
+## 1. Start Database, Seed Data, and Clean Up (`make build`)
 
-```text
-.
-├── Makefile
-├── README.md
-├── postgres_database/
-│   ├── database_population.py
-│   └── docker-compose.yml
-└── secrets/
-    ├── db_password.txt
-    └── db_user.txt
+Starts the PostgreSQL `db` container, runs `seed_inventory` with `--rm` so the temporary seed container deletes itself on exit, and removes the `python:3.12-slim` image.
+
+```bash
+make build
 ```
 
-## Prerequisites
+**Expected output:**
 
-* Docker and Docker Compose
-* make
-* python
+* Docker Compose creates the network and volume and starts `postgres` until its health check passes.
+* `seed_inventory` installs `psycopg[binary]`, populates the `inventory` table, and prints the row count and first 10 rows:
 
-## Setup
+```text
+Total rows in inventory: 100
+(1, 'INV-0001', 'Pro Widget #1', 'Electronics', 142, Decimal('89.50'))
+...
+```
 
-### 1. Create Secret Files
+* `seed_inventory` exits and is removed automatically (`--rm`).
+* `docker image rm python:3.12-slim` removes the `python:3.12-slim` image (unless another container still references it).
 
-Create a `secrets/` folder at the project root with separate files for the username and password (avoid trailing spaces or extra blank lines):
+## 2. Start the Flask Web App (`python3 app.py`)
 
-* `secrets/db_user.txt` — e.g. `postgres`
-* `secrets/db_password.txt` — e.g. `password`
+Runs the Flask server on port `5000` so you can view and filter the seeded database rows.
 
-Add `secrets/` to `.gitignore` so credentials stay out of version control.
+```bash
+python3 app.py
+```
 
+**Expected output:**
 
-## Usage
+```text
+ * Serving Flask app 'app'
+ * Debug mode: off
+ * Running on all addresses (0.0.0.0)
+ * Running on [http://127.0.0.1:5000](http://127.0.0.1:5000)
+ * Running on http://<your-local-ip>:5000
+Press CTRL+C to quit
+```
 
-Run commands from the project root directory:
+## 3. View and Filter Data in the Browser
 
-* **Validate Compose config:**
-  ```bash
-  docker compose -f postgres_database/docker-compose.yml config
-  ```
-* **Start database, seed 100 items, remove seed container (`--rm`), and delete `python:3.12-slim`:**
-  ```bash
-  make build
-  ```
-  (`make up-and-clean` runs the same sequence.)
-* **Stop containers and network (keeps `postgres_data` volume):**
-  ```bash
-  make down
-  ```
+Open `http://localhost:5000` (or `http://127.0.0.1:5000`) in your browser.
 
-## Database Schema
+**Expected output:**
 
-`database_population.py` creates `inventory` if it does not exist and inserts 100 items (`INV-0001` through `INV-0100`) using `ON CONFLICT (sku) DO NOTHING` so repeated runs do not duplicate rows:
+* A card titled **FAKE INVENTORY — DATA** with the **DATA** tab active.
+* A category dropdown and **Load / Filter Data** button.
+* Inside the dark terminal box under **The data in the DB is:**, a header line followed by rows from PostgreSQL:
 
-| Column | Type | Constraints |
-| :--- | :--- | :--- |
-| `id` | `SERIAL` | `PRIMARY KEY` |
-| `sku` | `VARCHAR(20)` | `UNIQUE NOT NULL` |
-| `name` | `VARCHAR(100)` | `NOT NULL` |
-| `category` | `VARCHAR(50)` | `NOT NULL` |
-| `quantity` | `INTEGER` | `NOT NULL CHECK (quantity >= 0)` |
-| `price` | `NUMERIC(10, 2)` | `NOT NULL CHECK (price >= 0)` |
+```text
+ID   | SKU        | NAME                         | CATEGORY         | QTY   | PRICE
+------------------------------------------------------------------------------------
+1    | INV-0001   | Pro Widget #1                | Electronics      | 142   | $89.50
+...
+```
+
+* Selecting a category and clicking **Load / Filter Data** updates the displayed rows to match that category.
+
+## 4. Stop the Database Stack (`make down`)
+
+Stops and removes the `postgres` container and network while keeping the `postgres_data` volume.
+
+```bash
+make down
+```
+
+**Expected output:**
+
+```text
+[+] Running 2/2
+ ✔ Container postgres                 Removed
+ ✔ Network postgres_database_default  Removed
+```
