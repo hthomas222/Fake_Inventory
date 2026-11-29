@@ -1,21 +1,32 @@
-'''
-This python script connects to the postgres container.
-Populates the database with random data from the script!
-'''
-# imports
+import os
 import random
 import psycopg
 
-# Connects to the database
-connection_string = "dbname=test_db user=postgres password=password host=localhost port=5432"
 
-# Create lists to random inject data to db
+def read_secret_or_env(file_env_var, direct_env_var, default):
+    secret_path = os.getenv(file_env_var)
+    if secret_path and os.path.exists(secret_path):
+        with open(secret_path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    return os.getenv(direct_env_var, default)
+
+
+db_host = os.getenv("DB_HOST", "localhost")
+db_port = os.getenv("DB_PORT", "5432")
+db_name = os.getenv("DB_NAME", "test_db")
+db_user = read_secret_or_env("DB_USER_FILE", "DB_USER", "postgres")
+db_password = read_secret_or_env("DB_PASSWORD_FILE", "DB_PASSWORD", "password")
+
+connection_string = (
+    f"dbname={db_name} user={db_user} password={db_password} "
+    f"host={db_host} port={db_port}"
+)
+
 categories = ["Electronics", "Office Supplies", "Furniture", "Tools", "Packaging"]
 adjectives = ["Pro", "Compact", "Heavy-Duty", "Wireless", "Standard", "Eco"]
 nouns = ["Widget", "Scanner", "Keyboard", "Chair", "Drill", "Box", "Monitor", "Lamp"]
-items = []
 
-# Iterate 100 times and adds the random choices to items
+items = []
 for i in range(1, 101):
     sku = f"INV-{i:04d}"
     name = f"{random.choice(adjectives)} {random.choice(nouns)} #{i}"
@@ -24,8 +35,6 @@ for i in range(1, 101):
     price = round(random.uniform(4.99, 499.99), 2)
     items.append((sku, name, category, quantity, price))
 
-
-# Create the table if it does not exists
 create_table_sql = """
 CREATE TABLE IF NOT EXISTS inventory (
     id SERIAL PRIMARY KEY,
@@ -37,25 +46,21 @@ CREATE TABLE IF NOT EXISTS inventory (
 );
 """
 
-# creating a variable to store the insert statement
 insert_sql = """
 INSERT INTO inventory (sku, name, category, quantity, price)
 VALUES (%s, %s, %s, %s, %s)
 ON CONFLICT (sku) DO NOTHING;
 """
 
-# executes the creation and the data into db
 with psycopg.connect(connection_string) as conn:
     with conn.cursor() as cur:
         cur.execute(create_table_sql)
         cur.executemany(insert_sql, items)
 
-
-        # Shows the number of rows and shows the data in db
         cur.execute("SELECT COUNT(*) FROM inventory;")
         total_rows = cur.fetchone()[0]
         print(f"Total rows in inventory: {total_rows}")
 
-        cur.execute("SELECT id, sku, name, category, quantity, price FROM inventory")
+        cur.execute("SELECT id, sku, name, category, quantity, price FROM inventory ORDER BY id LIMIT 10;")
         for row in cur.fetchall():
             print(row)
