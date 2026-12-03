@@ -21,10 +21,11 @@ services:
     restart: unless-stopped
 
   seed_inventory:
+    profiles: ["seed"]
     image: python:3.12-slim
     working_dir: /app/postgres_database
     volumes:
-      - ..:/app
+      - .:/app
     command: sh -c "pip install --no-cache-dir -q 'psycopg[binary]' && python3 database_population.py"
     environment:
       DB_HOST: db
@@ -40,11 +41,34 @@ services:
         condition: service_healthy
     restart: "no"
 
+  web:
+    build:
+      context: ./web-app
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./web-app:/app
+    environment:
+      FLASK_APP: app.py
+      FLASK_DEBUG: "1"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: test_db
+      DB_USER_FILE: /run/secrets/db_user
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_user
+      - db_password
+    depends_on:
+      db:
+        condition: service_healthy
+
 secrets:
   db_user:
-    file: ../secrets/db_user.txt
+    file: ./secrets/db_user.txt
   db_password:
-    file: ../secrets/db_password.txt
+    file: ./secrets/db_password.txt
 
 volumes:
   postgres_data:
