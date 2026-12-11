@@ -67,8 +67,10 @@ def index():
         selected_category=selected_category,
     )
 
+
 from decimal import Decimal, InvalidOperation
 from flask import Flask, render_template, request
+
 
 @app.route("/add", methods=["GET", "POST"])
 def add():
@@ -89,7 +91,11 @@ def add():
             qty = int(form_data["quantity"])
             price = Decimal(form_data["price"])
 
-            if not form_data["sku"] or not form_data["name"] or not form_data["category"]:
+            if (
+                not form_data["sku"]
+                or not form_data["name"]
+                or not form_data["category"]
+            ):
                 raise ValueError("All fields are required.")
             if qty < 0 or price < 0:
                 raise ValueError("Quantity and price must be zero or greater.")
@@ -102,7 +108,13 @@ def add():
                         INSERT INTO inventory (sku, name, category, quantity, price)
                         VALUES (%s, %s, %s, %s, %s)
                         """,
-                        (form_data["sku"], form_data["name"], form_data["category"], qty, price),
+                        (
+                            form_data["sku"],
+                            form_data["name"],
+                            form_data["category"],
+                            qty,
+                            price,
+                        ),
                     )
                 conn.commit()
 
@@ -113,7 +125,10 @@ def add():
         except Exception as exc:
             error = str(exc)
 
-    return render_template("add.html", message=message, error=error, form_data=form_data)
+    return render_template(
+        "add.html", message=message, error=error, form_data=form_data
+    )
+
 
 @app.route("/delete", methods=["GET", "POST"])
 def delete():
@@ -149,6 +164,10 @@ def delete():
         except Exception as exc:
             error = str(exc)
 
-    return render_template("delete.html", message=message, error=error, form_data=form_data)
+    return render_template(
+        "delete.html", message=message, error=error, form_data=form_data
+    )
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)  # nosec B104
