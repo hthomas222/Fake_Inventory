@@ -51,13 +51,11 @@ def index():
                         (selected_category,),
                     )
                 else:
-                    cur.execute(
-                        """
+                    cur.execute("""
                         SELECT id, sku, name, category, quantity, price
                         FROM inventory
                         ORDER BY id ASC;
-                        """
-                    )
+                        """)
                 items = cur.fetchall()
     except psycopg.Error as exc:
         error = str(exc)
