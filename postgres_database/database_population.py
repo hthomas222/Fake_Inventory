@@ -61,6 +61,8 @@ with psycopg.connect(connection_string) as conn:
         total_rows = cur.fetchone()[0]
         print(f"Total rows in inventory: {total_rows}")
 
-        cur.execute("SELECT id, sku, name, category, quantity, price FROM inventory ORDER BY id LIMIT 10;")
+        cur.execute(
+            "SELECT id, sku, name, category, quantity, price FROM inventory ORDER BY id LIMIT 10;"
+        )
         for row in cur.fetchall():
             print(row)
