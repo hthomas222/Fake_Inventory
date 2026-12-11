@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fake Inventory — Add Item</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-muted: #f8fafc;
+
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+
+        --primary: #1e293b;
+        --primary-hover: #0f172a;
+        --accent: #047857;
+        --accent-hover: #065f46;
+        --accent-soft: #ecfdf5;
+
+        --border-color: #cbd5e1;
+        --border-subtle: #e2e8f0;
+
+        --terminal-bg: #090d16;
+        --terminal-text: #34d399;
+        --terminal-border: #1e293b;
+
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        padding: 2.5rem 1rem;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-top: 4px solid var(--primary);
+        border-radius: 12px;
+        box-shadow: var(--shadow-md);
+        padding: 2.5rem;
+      }
+
+      h1 {
+        text-align: center;
+        color: var(--text-primary);
+        font-size: 1.85rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin-bottom: 1.5rem;
+      }
+
+      h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.75rem;
+        text-align: center;
+      }
+
+      .nav-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 0.375rem;
+        list-style: none;
+        background: var(--bg-muted);
+        padding: 0.375rem;
+        border-radius: 10px;
+        width: fit-content;
+        margin: 0 auto 2rem auto;
+        border: 1px solid var(--border-color);
+      }
+
+      .nav-tabs .nav-link {
+        display: inline-block;
+        text-decoration: none;
+        color: var(--text-secondary);
+        font-size: 0.925rem;
+        font-weight: 600;
+        padding: 0.5rem 1.5rem;
+        border-radius: 7px;
+        transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .nav-tabs .nav-link:hover {
+        color: var(--text-primary);
+        background: #e2e8f0;
+      }
+
+      .nav-tabs .nav-link.active {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .form-card {
+        max-width: 640px;
+        margin: 0 auto 2rem auto;
+        background: var(--bg-muted);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 1.75rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.1rem 1.25rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .big-button {
+        padding: 0.75rem 1.85rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.975rem;
+        font-weight: 600;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+      }
+
+      .big-button:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(4, 120, 87, 0.25);
+      }
+
+      .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.75rem 1.35rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 8px;
+        background: var(--bg-card);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .secondary-button:hover {
+        background: #e2e8f0;
+        color: var(--text-primary);
+      }
+
+      .success-banner {
+        background: var(--accent-soft);
+        color: var(--accent-hover);
+        border: 1px solid #a7f3d0;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        margin: 0 auto 1.25rem auto;
+        max-width: 640px;
+        font-size: 0.925rem;
+        font-weight: 500;
+        text-align: center;
+      }
+
+      .error-banner {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        margin: 0 auto 1.25rem auto;
+        max-width: 640px;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      .output {
+        background: var(--terminal-bg);
+        color: var(--terminal-text);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        padding: 1.25rem 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--terminal-border);
+        border-left: 4px solid var(--accent);
+        white-space: pre;
+        overflow-x: auto;
+        max-height: 300px;
+        margin-top: 0.75rem;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+
+      @media (max-width: 640px) {
+        .container {
+          padding: 1.5rem 1rem;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>FAKE INVENTORY — ADD DATA</h1>
+
+      <ul class="nav nav-tabs">
+        <li class="nav-item">
+          <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">DATA</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('add') }}" class="nav-link {% if request.endpoint == 'add' %}active{% endif %}">ADD DATA</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('delete') }}" class="nav-link {% if request.endpoint == 'delete' %}active{% endif %}">DELETE DATA</a>
+        </li>
+      </ul>
+
+      {% if message %}
+        <div class="success-banner">{{ message }}</div>
+      {% endif %}
+
+      {% if error %}
+        <div class="error-banner">Database error: {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('add') }}" class="form-card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="sku">SKU</label>
+            <input
+              type="text"
+              id="sku"
+              name="sku"
+              placeholder="e.g. ELEC-1042"
+              value="{{ form_data.sku if form_data else '' }}"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" required>
+              <option value="" disabled {% if not (form_data and form_data.category) %}selected{% endif %}>Select category</option>
+              {% for cat in ['Electronics', 'Office Supplies', 'Furniture', 'Tools', 'Packaging'] %}
+                <option value="{{ cat }}" {% if form_data and form_data.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="name">Item Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="e.g. Wireless Barcode Scanner"
+              value="{{ form_data.name if form_data else '' }}"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input
+              type="number"
+              id="quantity"
+              name="quantity"
+              min="0"
+              step="1"
+              placeholder="e.g. 25"
+              value="{{ form_data.quantity if form_data else '' }}"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="price">Unit Price ($)</label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 49.99"
+              value="{{ form_data.price if form_data else '' }}"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="big-button">Add Inventory Item</button>
+          <a href="{{ url_for('index') }}" class="secondary-button">Back to Data</a>
+        </div>
+      </form>
+
+      {% if items %}
+        <h3>Recent Rows in DB:</h3>
+        <div class="output">{{ "%-4s | %-10s | %-28s | %-16s | %-5s | %s"|format("ID", "SKU", "NAME", "CATEGORY", "QTY", "PRICE") }}
+{{ "-" * 84 }}
+{% for item in items %}{{ "%-4s | %-10s | %-28s | %-16s | %-5s | $%s"|format(item.id, item.sku, item.name, item.category, item.quantity, item.price) }}
+{% endfor %}</div>
+      {% endif %}
+    </div>
+  </body>
+</html>
