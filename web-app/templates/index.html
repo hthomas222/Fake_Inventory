@@ -237,7 +237,13 @@
 
       <ul class="nav nav-tabs">
         <li class="nav-item">
-          <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'index' %}active{% endif %}">DATA</a>
+          <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">DATA</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('add') }}" class="nav-link {% if request.endpoint == 'add' %}active{% endif %}">ADD DATA</a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('delete') }}" class="nav-link {% if request.endpoint == 'delete' %}active{% endif %}">DELETE DATA</a>
         </li>
       </ul>
 
