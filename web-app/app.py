@@ -168,10 +168,10 @@ def delete():
         "delete.html", message=message, error=error, form_data=form_data
     )
 
+
 @app.route("/health")
 def health_check():
     return jsonify({"status": "healthy"}), 200
-
 
 
 if __name__ == "__main__":
