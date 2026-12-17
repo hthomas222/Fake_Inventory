@@ -1,7 +1,7 @@
 import os
 import psycopg
 from psycopg.rows import dict_row
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
@@ -167,6 +167,11 @@ def delete():
     return render_template(
         "delete.html", message=message, error=error, form_data=form_data
     )
+
+@app.route("/health")
+def health_check():
+    return jsonify({"status": "healthy"}), 200
+
 
 
 if __name__ == "__main__":
